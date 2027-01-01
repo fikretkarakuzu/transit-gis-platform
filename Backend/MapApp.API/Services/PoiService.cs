@@ -437,7 +437,7 @@ namespace MapApp.API.Services
                 var categoryLookup = await LoadCategoryNameLookupAsync();
                 await TryLogPoiOperationAsync(
                     "POI Güncellendi",
-                    entity.User?.Username ?? "—",
+                    await GetUsernameAsync(actorUserId),
                     entity.Name,
                     entity.Geom);
 
@@ -475,15 +475,9 @@ namespace MapApp.API.Services
                 entity.ModifiedDate = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
 
-                var actorUsername = await _context.Users
-                    .AsNoTracking()
-                    .Where(u => u.Id == actorUserId)
-                    .Select(u => u.Username)
-                    .FirstOrDefaultAsync();
-
                 await TryLogPoiOperationAsync(
                     "POI Silindi",
-                    actorUsername ?? "—",
+                    await GetUsernameAsync(actorUserId),
                     entity.Name,
                     entity.Geom);
 
@@ -608,6 +602,14 @@ namespace MapApp.API.Services
             segments.Reverse();
             return string.Join(" > ", segments);
         }
+
+        /// <summary>İşlem logu için kullanıcı adı; kayıt sahibi değil, işlemi yapan kullanıcı.</summary>
+        private async Task<string> GetUsernameAsync(int userId) =>
+            await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync() ?? "—";
 
         private async Task TryLogPoiOperationAsync(
             string actionName,
