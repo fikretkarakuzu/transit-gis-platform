@@ -584,8 +584,17 @@ namespace MapApp.API.Services
             "transit_gis:v_transport_osrm_routes",
         };
 
+        /// <summary>Kullanıcıya özel kayıt içeren katmanlar; POI ve ulaşım katmanları ortaktır.</summary>
+        private static readonly HashSet<string> UserScopedWfsTypeNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "transit_gis:point_datas",
+            "transit_gis:line_datas",
+            "transit_gis:polygon_datas",
+        };
+
         /// <inheritdoc />
         public async Task<MapServiceResult<WfsGeoJsonResponse>> GetFeaturesByCqlAsync(
+            int userId,
             string typeName,
             string cqlFilter,
             int maxFeatures = 100)
@@ -602,11 +611,20 @@ namespace MapApp.API.Services
             if (maxFeatures is < 1 or > 500)
                 return MapServiceResult<WfsGeoJsonResponse>.Failure("maxFeatures 1–500 arasında olmalıdır.", 400);
 
+            var effectiveFilter = cqlFilter.Trim();
+            if (UserScopedWfsTypeNames.Contains(typeName.Trim()))
+            {
+                if (!IsSelfContainedCql(effectiveFilter))
+                    return MapServiceResult<WfsGeoJsonResponse>.Failure("Geçersiz cqlFilter değeri.", 400);
+
+                effectiveFilter = $"({effectiveFilter}) AND user_id = {userId}";
+            }
+
             try
             {
                 var features = await _geoServerWfsService.GetFeaturesByCqlAsync(
                     typeName.Trim(),
-                    cqlFilter.Trim(),
+                    effectiveFilter,
                     maxFeatures);
 
                 return MapServiceResult<WfsGeoJsonResponse>.Success(features);
@@ -620,6 +638,38 @@ namespace MapApp.API.Services
                 _logger.LogError(ex, "CQL WFS sorgusu sırasında hata. TypeName: {TypeName}", typeName);
                 return MapServiceResult<WfsGeoJsonResponse>.Failure(ex.Message, 500);
             }
+        }
+
+        /// <summary>
+        /// Filtrenin parantez içine güvenle alınabileceğini doğrular: tırnaklar kapanmalı ve
+        /// parantezler dengeli olmalıdır. Aksi halde "x) OR (y" gibi bir filtre user_id koşulunu aşabilir.
+        /// </summary>
+        private static bool IsSelfContainedCql(string cql)
+        {
+            var depth = 0;
+            char? quote = null;
+
+            foreach (var c in cql)
+            {
+                if (quote.HasValue)
+                {
+                    if (c == quote.Value) quote = null;
+                }
+                else if (c is '\'' or '"')
+                {
+                    quote = c;
+                }
+                else if (c == '(')
+                {
+                    depth++;
+                }
+                else if (c == ')' && --depth < 0)
+                {
+                    return false;
+                }
+            }
+
+            return depth == 0 && !quote.HasValue;
         }
 
         private const double WebMercatorHalfWorld = 20037508.34;

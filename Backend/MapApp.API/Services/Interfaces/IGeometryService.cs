@@ -44,8 +44,10 @@ namespace MapApp.API.Services.Interfaces
 
         /// <summary>
         /// Mekânsal sorgu builder — dinamik CQL filtresi ile GeoServer WFS proxy.
+        /// Çizim katmanlarında sonuçlar userId'nin kendi kayıtlarıyla sınırlanır.
         /// </summary>
         Task<MapServiceResult<WfsGeoJsonResponse>> GetFeaturesByCqlAsync(
+            int userId,
             string typeName,
             string cqlFilter,
             int maxFeatures = 100);

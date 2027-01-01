@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -7,6 +9,8 @@ namespace MapApp.API.DTOs
     public class GeometryIntersectionAnalysisRequest
     {
         public string WktString { get; set; } = string.Empty;
+        /// <summary>JWT'den atanır; istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
 
         /// <summary>Sonuçtan hariç tutulacak kaynak çizim Id'si (kendi kendini sayma bug'unu önler).</summary>

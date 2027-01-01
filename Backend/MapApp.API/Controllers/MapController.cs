@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using MapApp.API.DTOs;
 using MapApp.API.Services;
 using MapApp.API.Services.Interfaces;
@@ -9,11 +10,13 @@ namespace MapApp.API.Controllers
     /// <summary>
     /// Harita API uç noktaları.
     /// Bu sınıf yalnızca HTTP isteklerini karşılar ve Service katmanına yönlendirir (Thin Controller).
-    /// Yazma işlemleri [Authorize] ile JWT zorunlu; okuma (GET) açık kalabilir.
+    /// Tüm uçlar JWT ister. İşlem yapan kullanıcı her zaman token'dan okunur;
+    /// istemcinin gönderdiği kullanıcı Id'sine güvenilmez.
     /// Granüler çizim yetkileri GeometryService içinde kontrol edilir.
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class MapController : ControllerBase
     {
         private readonly IGeometryService _geometryService;
@@ -40,6 +43,9 @@ namespace MapApp.API.Controllers
         [HttpGet("my-boundaries/{userId}")]
         public async Task<IActionResult> GetMyBoundaries(int userId)
         {
+            if (userId != CurrentUserId)
+                return Forbid();
+
             try
             {
                 var result = await _adminService.GetUserBoundariesAsync(userId);
@@ -53,11 +59,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpPost("save")]
-        [Authorize]
         public async Task<IActionResult> Save([FromBody] GeometrySaveRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.SaveGeometryAsync(request);
                 return ToActionResult(result);
             }
@@ -69,11 +75,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpPost("clear-session")]
-        [Authorize]
         public async Task<IActionResult> ClearSession([FromBody] SessionClearRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.ClearSessionAsync(request);
                 return ToActionResult(result);
             }
@@ -87,6 +93,9 @@ namespace MapApp.API.Controllers
         [HttpGet("get-active-drawings/{userId}/{sessionId}")]
         public async Task<IActionResult> GetActiveDrawings(int userId, string sessionId)
         {
+            if (userId != CurrentUserId)
+                return Forbid();
+
             try
             {
                 var result = await _geometryService.GetActiveDrawingsAsync(userId, sessionId);
@@ -102,6 +111,9 @@ namespace MapApp.API.Controllers
         [HttpGet("get-user-drawings/{userId}")]
         public async Task<IActionResult> GetUserDrawings(int userId)
         {
+            if (userId != CurrentUserId)
+                return Forbid();
+
             try
             {
                 var result = await _geometryService.GetUserDrawingsAsync(userId);
@@ -127,6 +139,9 @@ namespace MapApp.API.Controllers
             [FromQuery] string? sortBy = null,
             [FromQuery] string? sortDir = null)
         {
+            if (userId != CurrentUserId)
+                return Forbid();
+
             try
             {
                 var result = await _geometryService.GetAllDrawingsAsync(userId, search, types, sortBy, sortDir);
@@ -152,6 +167,7 @@ namespace MapApp.API.Controllers
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.GetFeaturesAtCoordinateAsync(request);
                 if (!result.IsSuccess)
                 {
@@ -188,6 +204,7 @@ namespace MapApp.API.Controllers
                     return BadRequest(new { message = "İstek gövdesi boş olamaz." });
 
                 var result = await _geometryService.GetFeaturesByCqlAsync(
+                    CurrentUserId,
                     request.TypeName,
                     request.CqlFilter,
                     request.MaxFeatures > 0 ? request.MaxFeatures : 100);
@@ -215,11 +232,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpGet("analyze-polygon/{id}")]
-        public async Task<IActionResult> AnalyzePolygon(int id, [FromQuery] int userId)
+        public async Task<IActionResult> AnalyzePolygon(int id)
         {
             try
             {
-                var result = await _spatialAnalysisService.AnalyzePolygonAsync(id, userId);
+                var result = await _spatialAnalysisService.AnalyzePolygonAsync(id, CurrentUserId);
                 return ToActionResult(result);
             }
             catch (Exception ex)
@@ -230,11 +247,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpGet("get-points-inside/{polygonId}")]
-        public async Task<IActionResult> GetPointsInside(int polygonId, [FromQuery] int userId, [FromQuery] string? sessionId = null)
+        public async Task<IActionResult> GetPointsInside(int polygonId, [FromQuery] string? sessionId = null)
         {
             try
             {
-                var result = await _spatialAnalysisService.GetPointsInsidePolygonAsync(polygonId, userId, sessionId);
+                var result = await _spatialAnalysisService.GetPointsInsidePolygonAsync(polygonId, CurrentUserId, sessionId);
                 return ToInventoryActionResult(result);
             }
             catch (Exception ex)
@@ -245,11 +262,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpGet("get-lines-inside/{polygonId}")]
-        public async Task<IActionResult> GetLinesInside(int polygonId, [FromQuery] int userId, [FromQuery] string? sessionId = null)
+        public async Task<IActionResult> GetLinesInside(int polygonId, [FromQuery] string? sessionId = null)
         {
             try
             {
-                var result = await _spatialAnalysisService.GetLinesInsidePolygonAsync(polygonId, userId, sessionId);
+                var result = await _spatialAnalysisService.GetLinesInsidePolygonAsync(polygonId, CurrentUserId, sessionId);
                 return ToInventoryActionResult(result);
             }
             catch (Exception ex)
@@ -260,11 +277,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpGet("get-polygons-inside/{polygonId}")]
-        public async Task<IActionResult> GetPolygonsInside(int polygonId, [FromQuery] int userId, [FromQuery] string? sessionId = null)
+        public async Task<IActionResult> GetPolygonsInside(int polygonId, [FromQuery] string? sessionId = null)
         {
             try
             {
-                var result = await _spatialAnalysisService.GetPolygonsInsidePolygonAsync(polygonId, userId, sessionId);
+                var result = await _spatialAnalysisService.GetPolygonsInsidePolygonAsync(polygonId, CurrentUserId, sessionId);
                 return ToInventoryActionResult(result);
             }
             catch (Exception ex)
@@ -275,11 +292,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpPost("delete-drawing")]
-        [Authorize]
         public async Task<IActionResult> DeleteDrawing([FromBody] DeleteDrawingRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.DeleteDrawingAsync(request);
                 return ToActionResult(result);
             }
@@ -291,11 +308,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpPost("remove-from-session")]
-        [Authorize]
         public async Task<IActionResult> RemoveFromSession([FromBody] SessionClearRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.RemoveFromSessionAsync(request);
                 return ToActionResult(result);
             }
@@ -307,11 +324,11 @@ namespace MapApp.API.Controllers
         }
 
         [HttpPost("attach-to-session")]
-        [Authorize]
         public async Task<IActionResult> AttachToSession([FromBody] AttachToSessionRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _geometryService.AttachToSessionAsync(request);
                 return ToActionResult(result);
             }
@@ -324,20 +341,17 @@ namespace MapApp.API.Controllers
 
         /// <summary>
         /// Mevcut bir çizimin isim, renk ve isteğe bağlı geometri (WKT) özniteliklerini günceller.
-        /// Body'deki ModifiedUserId, değişikliği yapan aktif kullanıcıyı veritabanında auditler.
-        /// Not: JWT middleware aktif olsa User.FindFirst(ClaimTypes.NameIdentifier) ile de okunabilir;
-        /// mevcut mimaride frontend localStorage userId → modifiedUserId olarak gönderilir.
+        /// Kayıt sahibi ve değişikliği yapan kullanıcı (ModifiedUserId) JWT'den alınır.
         /// </summary>
         [HttpPut("update-geometry/{id}")]
-        [Authorize]
         public async Task<IActionResult> UpdateGeometry(int id, [FromBody] GeometryUpdateRequest request)
         {
             try
             {
-                // Route'tan gelen id ile body'deki GeometryType/UserId eşleşmesi servis katmanında doğrulanır.
-                // request.ModifiedUserId: sürükle-bırak veya öznitelik düzenlemesini yapan aktif kullanıcı;
-                // frontend localStorage.userId → modifiedUserId olarak gönderilir (Map endpoint'leri [Authorize] değil).
+                // Route'tan gelen id ile GeometryType/UserId eşleşmesi servis katmanında doğrulanır.
                 // request.WktString dolu ise Geom sütunu da güncellenir; boşsa yalnızca Name/Color değişir.
+                request.UserId = CurrentUserId;
+                request.ModifiedUserId = CurrentUserId;
                 var result = await _geometryService.UpdateGeometryAsync(id, request);
                 return ToActionResult(result);
             }
@@ -350,13 +364,14 @@ namespace MapApp.API.Controllers
 
         /// <summary>
         /// Veritabanına kaydedilmemiş geçici WKT poligonu ile envanter sayımı yapar.
-        /// Body: { wktString, userId } — Id gerektirmez; PostGIS ST_Intersects ile sayım döner.
+        /// Body: { wktString } — Id gerektirmez; PostGIS ST_Intersects ile sayım döner.
         /// </summary>
         [HttpPost("analyze-temporary-wkt")]
         public async Task<IActionResult> AnalyzeTemporaryWkt([FromBody] WktAnalysisRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _spatialAnalysisService.AnalyzeTemporaryWktAsync(request);
                 return ToActionResult(result);
             }
@@ -369,7 +384,7 @@ namespace MapApp.API.Controllers
 
         /// <summary>
         /// Kayıtlı geometri için detaylı kesişim analizi — isim/tür listesi döner; kaynak Id hariç tutulur.
-        /// Body: { wktString, userId, excludeDrawingId, excludeGeometryType }
+        /// Body: { wktString, excludeDrawingId, excludeGeometryType }
         /// </summary>
         [HttpPost("analyze-geometry-intersections")]
         public async Task<IActionResult> AnalyzeGeometryIntersections(
@@ -377,6 +392,7 @@ namespace MapApp.API.Controllers
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _spatialAnalysisService.AnalyzeGeometryIntersectionsAsync(request);
                 return ToActionResult(result);
             }
@@ -387,12 +403,13 @@ namespace MapApp.API.Controllers
             }
         }
 
-        /// <summary>Ham WKT ile kesişen noktaları getirir. Body: { wktString, userId, sessionId? }.</summary>
+        /// <summary>Ham WKT ile kesişen noktaları getirir. Body: { wktString, sessionId? }.</summary>
         [HttpPost("get-points-by-wkt")]
         public async Task<IActionResult> GetPointsByWkt([FromBody] WktAnalysisRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _spatialAnalysisService.GetPointsByWktAsync(request);
                 return ToInventoryActionResult(result);
             }
@@ -403,12 +420,13 @@ namespace MapApp.API.Controllers
             }
         }
 
-        /// <summary>Ham WKT ile kesişen çizgileri getirir. Body: { wktString, userId, sessionId? }.</summary>
+        /// <summary>Ham WKT ile kesişen çizgileri getirir. Body: { wktString, sessionId? }.</summary>
         [HttpPost("get-lines-by-wkt")]
         public async Task<IActionResult> GetLinesByWkt([FromBody] WktAnalysisRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _spatialAnalysisService.GetLinesByWktAsync(request);
                 return ToInventoryActionResult(result);
             }
@@ -419,12 +437,13 @@ namespace MapApp.API.Controllers
             }
         }
 
-        /// <summary>Ham WKT ile kesişen poligonları getirir. Body: { wktString, userId, sessionId? }.</summary>
+        /// <summary>Ham WKT ile kesişen poligonları getirir. Body: { wktString, sessionId? }.</summary>
         [HttpPost("get-polygons-by-wkt")]
         public async Task<IActionResult> GetPolygonsByWkt([FromBody] WktAnalysisRequest request)
         {
             try
             {
+                request.UserId = CurrentUserId;
                 var result = await _spatialAnalysisService.GetPolygonsByWktAsync(request);
                 return ToInventoryActionResult(result);
             }
@@ -434,6 +453,14 @@ namespace MapApp.API.Controllers
                 return StatusCode(500, new { message = "Sunucuda beklenmedik bir hata oluştu", error = ex.Message });
             }
         }
+
+        /// <summary>JWT NameIdentifier / sub claim'indeki kullanıcı Id'si; çözülemezse 0 (hiçbir kayıtla eşleşmez).</summary>
+        private int CurrentUserId =>
+            int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub"),
+                out var userId)
+                ? userId
+                : 0;
 
         /// <summary>
         /// Service sonucunu uygun HTTP yanıtına çevirir.

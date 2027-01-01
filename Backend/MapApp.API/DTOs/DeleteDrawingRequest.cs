@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -6,6 +8,8 @@ namespace MapApp.API.DTOs
     /// </summary>
     public class DeleteDrawingRequest
     {
+        /// <summary>JWT'den atanır; istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
         public string GeometryType { get; set; } = string.Empty;
         public int Id { get; set; }

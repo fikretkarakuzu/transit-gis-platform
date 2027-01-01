@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -8,6 +10,8 @@ namespace MapApp.API.DTOs
     {
         public string Wkt { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
+        /// <summary>JWT'den atanır; istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
         public string SessionId { get; set; } = string.Empty;
 

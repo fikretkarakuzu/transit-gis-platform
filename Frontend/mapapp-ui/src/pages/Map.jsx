@@ -1019,6 +1019,7 @@ async function fetchActiveSessionDrawings() {
   try {
     const response = await fetch(
       `${API_GET_ACTIVE_DRAWINGS_URL}/${userId}/${encodeURIComponent(sessionId)}`,
+      { headers: authJsonHeaders() },
     )
     if (!response.ok) {
       throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)
@@ -1418,7 +1419,9 @@ async function loadUserBoundaries(boundarySource) {
   if (!userId) return
 
   try {
-    const response = await fetch(`${API_MY_BOUNDARIES_URL}/${userId}`)
+    const response = await fetch(`${API_MY_BOUNDARIES_URL}/${userId}`, {
+      headers: authJsonHeaders(),
+    })
     if (!response.ok) {
       throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)
     }
@@ -1561,7 +1564,9 @@ async function fetchPolygonAnalysis(polygonId) {
   if (!userId) return null
 
   try {
-    const response = await fetch(`${API_ANALYZE_POLYGON_URL}/${polygonId}?userId=${userId}`)
+    const response = await fetch(`${API_ANALYZE_POLYGON_URL}/${polygonId}`, {
+      headers: authJsonHeaders(),
+    })
     if (!response.ok) {
       throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)
     }
@@ -1592,10 +1597,9 @@ async function fetchInventoryByWkt(wktString, inventoryType) {
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authJsonHeaders(),
       body: JSON.stringify({
         wktString,
-        userId: Number(userId),
         sessionId,
       }),
     })
@@ -1626,7 +1630,8 @@ async function fetchInventoryInsidePolygon(polygonId, inventoryType) {
   try {
     // sessionId gönderilir — backend envanteri aktif oturuma bağlar (F5 sonrası haritada kalır)
     const response = await fetch(
-      `${baseUrl}/${polygonId}?userId=${userId}&sessionId=${encodeURIComponent(sessionId)}`,
+      `${baseUrl}/${polygonId}?sessionId=${encodeURIComponent(sessionId)}`,
+      { headers: authJsonHeaders() },
     )
     if (!response.ok) {
       throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)

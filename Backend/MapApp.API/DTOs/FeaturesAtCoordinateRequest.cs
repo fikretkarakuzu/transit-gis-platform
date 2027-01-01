@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -5,6 +7,8 @@ namespace MapApp.API.DTOs
     /// </summary>
     public class FeaturesAtCoordinateRequest
     {
+        /// <summary>JWT'den atanır; istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
 
         /// <summary>BBOX minimum X (EPSG:3857, metre).</summary>

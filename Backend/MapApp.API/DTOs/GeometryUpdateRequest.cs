@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -10,13 +12,15 @@ namespace MapApp.API.DTOs
         /// <summary>Point | LineString | Polygon — hangi tabloda aranacağını belirler.</summary>
         public string GeometryType { get; set; } = string.Empty;
 
-        /// <summary>Kaydın sahibi kullanıcı Id'si (yetki doğrulaması için).</summary>
+        /// <summary>Kaydın sahibi kullanıcı Id'si; JWT'den atanır, istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
 
         /// <summary>
         /// Güncellemeyi yapan aktif kullanıcı Id'si.
-        /// Frontend localStorage userId ile gönderilir; boş/0 ise UserId değeri kullanılır.
+        /// JWT'den atanır, istemciden okunmaz.
         /// </summary>
+        [JsonIgnore]
         public int ModifiedUserId { get; set; }
 
         public string Name { get; set; } = string.Empty;

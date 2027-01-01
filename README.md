@@ -262,7 +262,7 @@ The client's API, GeoServer and OSRM addresses are constants in the frontend sou
 
 ## Known limitations
 
-- Several `/api/map` read and query endpoints accept requests without a token, and the drawing endpoints trust the user ID sent by the client. Tighten both before exposing the API beyond a trusted network.
+- The map client loads the drawing layers directly from GeoServer, which has no per-user access rules in this setup. Keep GeoServer on a trusted network, or restrict those layers in GeoServer.
 - Admin endpoints check for an administrator role. Granting single `admin.*` permissions to other roles opens the admin panel in the client, but the API still refuses its requests.
 - Work-area limits are enforced in the map client, not by the API.
 - Transit routing uses estimated distances and constant speeds (walking 5 km/h, transit 30 km/h). It does not use timetables or waiting times.

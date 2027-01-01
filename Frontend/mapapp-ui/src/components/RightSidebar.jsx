@@ -221,7 +221,9 @@ export default function RightSidebar({ forceHidden = false }) {
         return
       }
 
-      const response = await fetch(`${API_GET_ALL_DRAWINGS_URL}/${userId}?${params}`)
+      const response = await fetch(`${API_GET_ALL_DRAWINGS_URL}/${userId}?${params}`, {
+        headers: authJsonHeaders(),
+      })
       if (!response.ok) throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)
       const data = await response.json()
       setDrawings(data.drawings ?? [])

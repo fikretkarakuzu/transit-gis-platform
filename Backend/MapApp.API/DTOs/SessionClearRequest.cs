@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MapApp.API.DTOs
 {
     /// <summary>
@@ -6,6 +8,8 @@ namespace MapApp.API.DTOs
     /// </summary>
     public class SessionClearRequest
     {
+        /// <summary>JWT'den atanır; istemciden okunmaz.</summary>
+        [JsonIgnore]
         public int UserId { get; set; }
         public string SessionId { get; set; } = string.Empty;
     }

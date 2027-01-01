@@ -29,7 +29,7 @@ export async function analyzeTemporaryWkt(wktString) {
   try {
     const response = await fetch(API_ANALYZE_TEMPORARY_WKT_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authJsonHeaders(),
       body: JSON.stringify({ wktString, userId: Number(userId) }),
     })
     if (!response.ok) throw new Error(`Sunucu ${response.status} koduyla yanıt verdi`)
@@ -51,7 +51,7 @@ export async function analyzeGeometryIntersections(wktString, excludeDrawingId, 
   try {
     const response = await fetch(API_ANALYZE_GEOMETRY_INTERSECTIONS_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authJsonHeaders(),
       body: JSON.stringify({
         wktString,
         userId: Number(userId),
@@ -128,7 +128,7 @@ export async function fetchFeaturesAtBbox(userId, bbox) {
     const cacheBustUrl = `${API_GET_FEATURES_AT_COORDINATE_URL}?_t=${Date.now()}`
     const response = await fetch(cacheBustUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authJsonHeaders(),
       cache: 'no-store',
       body: JSON.stringify({
         userId: Number(userId),
