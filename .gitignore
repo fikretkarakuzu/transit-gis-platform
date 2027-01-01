@@ -1,0 +1,53 @@
+# ---- .NET ----
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+publish/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.nupkg
+.vs/
+
+# ---- Local configuration and secrets ----
+# Copy appsettings.Example.json to appsettings.Development.json and fill it in.
+appsettings.Development.json
+appsettings.Local.json
+appsettings.Production.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+
+# ---- Node / React / Vite ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.local
+*.tsbuildinfo
+
+# ---- Logs ----
+logs/
+*.log
+
+# ---- OSRM / OpenStreetMap data ----
+osrm-data/
+*.osm.pbf
+*.osm
+*.osrm
+*.osrm.*
+
+# ---- Editors and OS ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/
+.DS_Store
+Thumbs.db

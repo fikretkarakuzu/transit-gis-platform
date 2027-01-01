@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* Harita sayfasında body kaydırmasını engelle — 100vw/scrollbar taşması */
+html,
+body,
+#root {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Arşiv paneli: scrollbar gizle, mouse tekerleği ile kaydırma devam eder */
+.archive-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.archive-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Ulaşılabilirlik sonuç listesi — ince özel scrollbar */
+.accessibility-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.55) transparent;
+}
+
+.accessibility-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.accessibility-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.accessibility-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+}
+
+.accessibility-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.7);
+}
