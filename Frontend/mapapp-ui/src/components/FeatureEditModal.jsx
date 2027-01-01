@@ -119,7 +119,6 @@ export default function FeatureEditModal({ drawing, isOpen, onClose, onSaved }) 
           name: name.trim() || '-',
           categoryId: drawing.categoryId,
           workingHours: hoursResult.value,
-          userId,
         })
         setWeekSchedule(parseWorkingHours(hoursResult.value))
         onSaved?.({

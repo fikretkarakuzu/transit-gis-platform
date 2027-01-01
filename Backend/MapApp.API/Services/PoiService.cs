@@ -291,7 +291,7 @@ namespace MapApp.API.Services
         }
 
         /// <inheritdoc />
-        public async Task<MapServiceResult<PoiDto>> CreatePoiAsync(CreatePoiRequest request)
+        public async Task<MapServiceResult<PoiDto>> CreatePoiAsync(CreatePoiRequest request, int actorUserId)
         {
             if (string.IsNullOrWhiteSpace(request.Name))
                 return MapServiceResult<PoiDto>.Failure("POI adı boş olamaz.", 400);
@@ -299,16 +299,16 @@ namespace MapApp.API.Services
             if (string.IsNullOrWhiteSpace(request.Wkt))
                 return MapServiceResult<PoiDto>.Failure("WKT verisi boş olamaz.", 400);
 
-            if (request.UserId <= 0)
-                return MapServiceResult<PoiDto>.Failure("Geçerli bir kullanıcı Id'si gönderilmelidir.", 400);
+            if (actorUserId <= 0)
+                return MapServiceResult<PoiDto>.Failure("Geçerli bir kullanıcı kimliği gereklidir.", 400);
 
-            var permissionDenied = await CheckPoiPermissionAsync<PoiDto>(request.UserId, RbacConstants.PoiCreate);
+            var permissionDenied = await CheckPoiPermissionAsync<PoiDto>(actorUserId, RbacConstants.PoiCreate);
             if (permissionDenied != null)
                 return permissionDenied;
 
             try
             {
-                var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId);
+                var userExists = await _context.Users.AnyAsync(u => u.Id == actorUserId);
                 if (!userExists)
                     return MapServiceResult<PoiDto>.Failure("Belirtilen kullanıcı bulunamadı.", 400);
 
@@ -340,7 +340,7 @@ namespace MapApp.API.Services
                     CategoryId = request.CategoryId,
                     WorkingHours = workingHours,
                     Geom = geometry,
-                    UserId = request.UserId,
+                    UserId = actorUserId,
                     IsActive = true,
                     CreatedAt = now,
                     ModifiedDate = now

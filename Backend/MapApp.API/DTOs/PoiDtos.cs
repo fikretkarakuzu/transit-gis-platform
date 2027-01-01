@@ -65,7 +65,6 @@ namespace MapApp.API.DTOs
         /// <summary>7 günlük mesai JSON'u (Pazartesi…Pazar).</summary>
         public string WorkingHours { get; set; } = string.Empty;
         public string Wkt { get; set; } = string.Empty;
-        public int UserId { get; set; }
     }
 
     /// <summary>POI güncelleme isteği.</summary>
@@ -79,8 +78,6 @@ namespace MapApp.API.DTOs
 
         /// <summary>Doluysa konum da güncellenir.</summary>
         public string? Wkt { get; set; }
-
-        public int UserId { get; set; }
     }
 
     /// <summary>

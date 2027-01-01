@@ -70,7 +70,7 @@ export async function searchPois(query) {
 
 /**
  * Yeni POI kaydı oluşturur (WKT Point, EPSG:4326).
- * @param {{ name: string, categoryId: number, workingHours: string, wkt: string, userId: number }} body
+ * @param {{ name: string, categoryId: number, workingHours: string, wkt: string }} body
  */
 export async function createPoi(body) {
   return fetchAdminPost('/api/poi', body)
@@ -79,7 +79,7 @@ export async function createPoi(body) {
 /**
  * POI günceller.
  * @param {number} id
- * @param {{ name: string, categoryId: number, workingHours: string, wkt?: string, userId: number }} body
+ * @param {{ name: string, categoryId: number, workingHours: string, wkt?: string }} body
  */
 export async function updatePoi(id, body) {
   return fetchAdminPut(`/api/poi/${id}`, body)

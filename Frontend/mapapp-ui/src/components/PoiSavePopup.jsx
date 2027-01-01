@@ -96,7 +96,6 @@ export default function PoiSavePopup({
         categoryId,
         workingHours: hoursResult.value,
         wkt,
-        userId,
       })
 
       toast.success('POI kaydedildi.')

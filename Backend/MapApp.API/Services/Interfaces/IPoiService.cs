@@ -19,7 +19,8 @@ namespace MapApp.API.Services.Interfaces
         /// <summary>Tek POI detayı — okuma tüm yetkili rollere açıktır.</summary>
         Task<MapServiceResult<PoiDto>> GetPoiByIdAsync(int id);
 
-        Task<MapServiceResult<PoiDto>> CreatePoiAsync(CreatePoiRequest request);
+        /// <summary>POI oluşturur. actorUserId JWT'den gelir ve kaydın sahibi olur.</summary>
+        Task<MapServiceResult<PoiDto>> CreatePoiAsync(CreatePoiRequest request, int actorUserId);
 
         /// <summary>
         /// POI günceller. actorUserId JWT'den gelir; cbsadmin serbest, cbsoperator yalnız kendi kaydı.

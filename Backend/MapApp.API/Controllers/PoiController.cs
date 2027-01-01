@@ -153,14 +153,21 @@ namespace MapApp.API.Controllers
             }
         }
 
-        /// <summary>Yeni POI kaydı oluşturur (WKT Point, EPSG:4326).</summary>
+        /// <summary>
+        /// Yeni POI kaydı oluşturur (WKT Point, EPSG:4326).
+        /// Kaydın sahibi JWT'deki kullanıcıdır; istemciden kullanıcı Id'si alınmaz.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = RbacConstants.CbsWriteRoles)]
         public async Task<IActionResult> CreatePoi([FromBody] CreatePoiRequest request)
         {
             try
             {
-                var result = await _poiService.CreatePoiAsync(request);
+                var actorUserId = GetCurrentUserId();
+                if (!actorUserId.HasValue)
+                    return Unauthorized(new { message = "Geçersiz oturum. Kullanıcı kimliği çözülemedi." });
+
+                var result = await _poiService.CreatePoiAsync(request, actorUserId.Value);
                 return ToActionResult(result);
             }
             catch (Exception ex)
